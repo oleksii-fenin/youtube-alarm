@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Будильник: требования MVP</title>
+<meta name="claude:search" content="Требования к MVP будильника для Android с музыкой из YouTube, умным выбором фрагмента и заданиями для выключения. На странице макеты четырёх экранов, два из них можно нажимать, сравнение аналогов, список требований с критериями приёмки, риски и порядок работ. Коралловая шапка с телефонами. Product requirements, PRD, спецификация приложения.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1316);--ink:light-dark(#21151a,#f7ebe8);--soft:light-dark(#6a565c,#c3adb0);--line:light-dark(#e6d9d7,#45343a);--sky:light-dark(#d5e9f4,#23343f);--coral:light-dark(#f4614a,#c9402c);--link:light-dark(#b5301b,#ff9a86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,4.5vw,64px) max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+h1,h2{font-family:Unbounded,"Golos Text",sans-serif;font-weight:700;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4.4vw,50px);max-width:19ch}
+h2{font-size:clamp(23px,2.9vw,34px);margin-bottom:18px;max-width:24ch}
+h3{font-size:19px;line-height:1.3;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--link);text-underline-offset:3px}
+:focus-visible{outline:3px solid #ffd84a;outline-offset:2px}
+.hero{background:var(--coral);color:#21151a}
+:root[data-theme=dark] .hero{color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hero{color:#fff}}
+.hero p{font-size:18px;margin-top:16px}
+.phones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:34px}
+figure{margin:0}figcaption{margin-top:12px;font-size:15px;line-height:1.4}figcaption b{display:block}
+.ph{background:#19121a;color:#f8eeee;border-radius:34px;border:7px solid #0c080d;padding:18px 15px;height:560px;display:flex;flex-direction:column;gap:11px;font-size:14px;line-height:1.35;overflow:hidden;box-shadow:0 14px 0 -4px #0003}
+.ph .big{font-family:Unbounded,sans-serif;font-weight:500;font-size:31px;line-height:1.05}
+.ph small{font-size:13px;color:#c4adb4}
+.ph .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card{background:#2a1e2a;border-radius:18px;padding:12px 13px}
+.off{opacity:.62}
+.sw{flex:none;width:42px;height:25px;border-radius:20px;background:#5a4753;position:relative}.sw::after{content:"";position:absolute;inset:3px auto auto 3px;width:19px;height:19px;border-radius:50%;background:#fff}
+.sw.on{background:#ff7a62}.sw.on::after{left:20px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.days span{padding:7px 0;border-radius:10px;background:#2a1e2a;font-size:13px}.days .y{background:#ff7a62;color:#21151a;font-weight:600}
+.ph button{font:600 15px "Golos Text",sans-serif;color:#f8eeee;background:#3a2a38;border:0;border-radius:14px;min-height:44px;cursor:pointer;padding:6px}
+.ph button[aria-pressed=true],.ph .go{background:#ff7a62;color:#21151a}
+.go{border-radius:16px;padding:12px;text-align:center;font-weight:600;margin-top:auto}
+.wave{display:flex;align-items:center;gap:2px;height:118px}.wave i{flex:1;border-radius:2px;background:#6a5361}.wave i.a{background:#ff7a62}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.ans{font-family:Unbounded,sans-serif;font-size:23px;text-align:center;background:#2a1e2a;border-radius:14px;padding:9px;min-height:50px}
+.dots{display:flex;gap:6px}.dots i{flex:1;height:6px;border-radius:4px;background:#4b3946}.dots i.d{background:#ffd84a}
+.nav{display:flex;gap:20px;padding:14px max(5vw,16px);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}.nav a{flex:none;padding:8px 0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 48px}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 36px}
+.sky{background:var(--sky)}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:start;vertical-align:top;padding:12px 14px 12px 0;border-bottom:1px solid var(--line)}th{font-weight:600;color:var(--soft)}
+.hit td{background:#ffd84a;color:#21151a}.hit td:first-child{padding-inline-start:12px}.hit a{color:#7d1f0f}
+ol.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px}ol.flow li{border-top:5px solid var(--coral);padding-top:12px}ol.flow li:nth-child(n+4){border-color:#ffd84a}
+ol.flow b{display:block;margin-bottom:4px}
+.req{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:10px 40px;padding:24px 0;border-top:1px solid var(--line)}
+.req ul,.plain{margin:0;padding-inline-start:20px}.req li,.plain li{margin-bottom:9px;max-width:78ch}
+.note{color:var(--soft);font-size:15px}
+.steps{counter-reset:s;list-style:none;margin:0;padding:0}.steps li{padding:16px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:4px 40px}
+@media(max-width:1080px){.phones{grid-template-columns:repeat(2,minmax(0,300px));justify-content:center}}
+@media(max-width:820px){.two,.tri,.req,.steps li{grid-template-columns:minmax(0,1fr)}ol.flow{grid-template-columns:minmax(0,1fr);gap:16px}}
+@media(max-width:600px){.phones{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;justify-content:flex-start;margin-inline:-16px;padding:0 16px 12px}.phones figure{flex:0 0 272px;scroll-snap-align:center}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack tr.hit{background:#ffd84a;padding-inline:10px}.stack td,.hit td:first-child{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:600}}
+</style></head><body>
+
+<header class="hero band"><div class="in">
+<h1>Будильник с музыкой из YouTube</h1>
+<p>MVP реалистичен. Трек скачивается и размечается с вечера, а утром играет обычный файл с телефона, поэтому подъём не зависит от интернета, YouTube и нейросети. NPU для первой версии не нужен.</p>
+<div class="phones">
+<figure><div class="ph">
+<div class="row"><b>Будильники</b><small>через 7 ч 42 мин</small></div>
+<div class="card"><div class="row"><span class="big">07:10</span><span class="sw on"></span></div><small>Пн–Пт · плейлист «Утро»<br>Пример, затем QR в ванной</small></div>
+<div class="card"><div class="row"><span class="big">09:30</span><span class="sw on"></span></div><small>Сб, Вс · один трек<br>Встряхнуть 20 раз</small></div>
+<div class="card off"><div class="row"><span class="big">05:45</span><span class="sw"></span></div><small>Один раз · системная мелодия</small></div>
+<div class="card"><b>Готов к утру</b><br><small>Трек скачан, запасная мелодия есть, разрешения выданы, громкость 80%</small></div>
+<div class="go">Новый будильник</div></div>
+<figcaption><b>Список</b>Внизу видно, что утром всё сработает.</figcaption></figure>
+
+<figure><div class="ph">
+<div class="big" style="text-align:center;font-size:44px;padding:8px 0">07:10</div>
+<div class="days"><span class="y">Пн</span><span class="y">Вт</span><span class="y">Ср</span><span class="y">Чт</span><span class="y">Пт</span><span>Сб</span><span>Вс</span></div>
+<div class="card"><small>Музыка</small><br><b>Плейлист «Утро»</b><br><small>Каждый день следующий трек</small></div>
+<div class="card"><small>Как выключить</small><br><b>1. Пример, средний, 3 шт.</b><br><b>2. QR-код в ванной</b></div>
+<div class="card"><div class="row"><span>Нарастание</span><small>45 секунд</small></div></div>
+<div class="card"><div class="row"><span>Отложить</span><small>5 мин, до 2 раз</small></div></div>
+<div class="go">Сохранить</div></div>
+<figcaption><b>Настройка</b>Задания собираются в цепочку.</figcaption></figure>
+
+<figure><div class="ph">
+<div><b>Откуда начать</b><br><small>Пример трека, 3:24</small></div>
+<div class="wave" id="wave" aria-hidden="true"></div>
+<div class="row"><small id="from"></small><small>дальше до конца</small></div>
+<div class="three" id="cand"></div>
+<div class="card" id="why" aria-live="polite"></div>
+<div class="row" style="gap:7px"><button id="back" style="flex:1">− 1 с</button><button id="fwd" style="flex:1">+ 1 с</button></div>
+<div class="go">Использовать</div></div>
+<figcaption><b>Фрагмент</b>Можно нажимать: три варианта и ручной сдвиг.</figcaption></figure>
+
+<figure><div class="ph">
+<div class="row"><span class="big">07:10</span><small id="vol">звук 30%</small></div>
+<div class="dots" id="dots"><i></i><i></i><i></i></div>
+<div style="text-align:center"><small id="stage">Пример 1 из 3</small><div class="big" id="q" style="margin-top:4px"></div></div>
+<div class="ans" id="ans" aria-live="polite"></div>
+<div class="pad" id="pad"></div>
+<small style="text-align:center;margin-top:auto">Не могу решить: удерживать 60 секунд</small></div>
+<figcaption><b>Звонок</b>Можно нажимать: решите три примера.</figcaption></figure>
+</div></div></header>
+
+<nav class="nav" aria-label="Разделы"><a href="#solve">Что решить</a><a href="#analogs">Аналоги</a><a href="#flow">Как работает</a><a href="#reqs">Требования</a><a href="#trim">Обрезка и NPU</a><a href="#risks">Риски</a><a href="#plan">Порядок работ</a></nav>
+
+<main>
+<section class="band" id="solve"><div class="in"><h2>От вас нужны три решения</h2><div class="tri">
+<div><h3>Для себя или для Google Play?</h3><p>Я исхожу из «для себя», установка по USB. Скачивание звука нарушает правила YouTube, и с такой функцией публиковаться в Google Play рискованно. Для магазина источник музыки придётся менять.</p></div>
+<div><h3>Что значит «автоматически»?</h3><p>Я понял так: вы один раз даёте ссылку на плейлист, и к каждому утру готовится следующий трек. Если достаточно одной песни на будильник, YouTube-часть станет заметно проще.</p></div>
+<div><h3>Писать своё или дорабатывать готовое?</h3><p>Советую своё небольшое приложение, а из AlarmClockXtreme брать готовые решения. Форк даст больше функций сразу, но это около 85 тысяч строк чужого Kotlin-кода.</p></div>
+</div></div></section>
+
+<section class="band sky" id="analogs"><div class="in"><h2>Почти всё уже есть, кроме умного фрагмента</h2>
+<table class="stack"><thead><tr><th>Приложение</th><th>Музыка</th><th>Как выключается</th><th>Чего не хватает</th></tr></thead><tbody>
+<tr class="hit"><td><a href="https://github.com/SysAdminDoc/AlarmClockXtreme">AlarmClockXtreme</a></td><td>YouTube: поиск и ссылка, скачивает файл. Spotify, радио</td><td>30 заданий и цепочки, повторная проверка</td><td>В коде не нашёл выбора фрагмента и плейлистов YouTube. Русского языка нет. Apache 2.0</td></tr>
+<tr><td><a href="https://github.com/turtton/YtAlarm">YtAlarm</a></td><td>YouTube: поток или скачивание, импорт плейлистов</td><td>Задания в описании не упомянуты</td><td>Задания и выбор фрагмента. GPL-3.0</td></tr>
+<tr><td><a href="https://alar.my/en/blog/how-to-choose-alarmy-mission">Alarmy</a></td><td>Поддержку YouTube не проверил</td><td>Примеры, память, тряска, приседания, шаги, QR, фото, набор текста; цепочки</td><td>Закрытый код. Проверка «не уснул ли» платная</td></tr>
+<tr><td><a href="https://sleep.urbandroid.org/">Sleep as Android</a></td><td>Spotify, онлайн-радио. YouTube не нашёл</td><td>Примеры, счёт овец, тряска, QR, NFC</td><td>Это прежде всего трекер сна</td></tr>
+<tr><td><a href="https://support.google.com/clock/answer/2840926">Google Часы</a></td><td>YouTube Music, только с Premium</td><td>Обычная кнопка</td><td>Задания и выбор фрагмента</td></tr>
+<tr><td><a href="https://github.com/vicolo-dev/chrono">Chrono</a></td><td>Мелодии с телефона</td><td>Примеры, набор текста, последовательность</td><td>YouTube. GPL-3.0</td></tr>
+</tbody></table>
+<p style="margin-top:20px">Ваша версия отличается тремя вещами: начинает с удачного места песни, сама меняет трек из плейлиста и остаётся простой. AlarmClockXtreme стоит поставить на телефон до начала разработки: за пару дней станет ясно, качается ли YouTube и не глушит ли прошивка будильники.</p>
+</div></section>
+
+<section class="band" id="flow"><div class="in"><h2>Вся рискованная работа делается вечером</h2>
+<ol class="flow">
+<li><b>Ссылка</b>«Поделиться» из YouTube или YouTube Music, либо вставка ссылки.</li>
+<li><b>Скачивание</b>В фоне, по Wi-Fi. При сбое повтор, затем уведомление вечером.</li>
+<li><b>Разметка</b>Поиск трёх точек старта, выравнивание громкости. Файл не режется.</li>
+<li><b>Звонок</b>Точный системный будильник играет локальный файл с выбранной секунды.</li>
+<li><b>Задание</b>Звук стихает, пока вы решаете, и возвращается, если вы замерли.</li>
+</ol>
+<p style="margin-top:24px">Если новый трек не готов, играет предыдущий. Если нет и его или файл повреждён, играет мелодия, встроенная в приложение.</p>
+</div></section>
+
+<section class="band" id="reqs" style="padding-top:0"><div class="in"><h2>Что входит в MVP</h2>
+<div class="req"><h3>Будильник</h3><ul>
+<li>Создать, изменить, удалить, включить и выключить. Один раз или по дням недели.</li>
+<li>Пропустить ближайший звонок, не выключая расписание.</li>
+<li>Отложить: длительность и предел повторов задаются, можно запретить.</li>
+<li>Нарастание громкости от 0 до 120 секунд, вибрация, своя громкость у каждого будильника.</li>
+<li>Экран звонка появляется поверх блокировки. Без ответа 30 минут звонок останавливается и отмечается как пропущенный.</li></ul></div>
+<div class="req"><h3>Музыка</h3><ul>
+<li>Источники: трек YouTube или YouTube Music, плейлист по ссылке, файл с телефона, встроенная мелодия.</li>
+<li>Плейлист доступен всем или по ссылке. Вход в аккаунт Google не нужен, поэтому личные плейлисты и «Понравившиеся» не поддерживаются.</li>
+<li>Для плейлиста заранее скачаны два следующих трека, по порядку или вперемешку.</li>
+<li>Старые треки удаляются при превышении лимита, по умолчанию 500 МБ. Трек ближайшего будильника не удаляется никогда.</li>
+<li>Модуль скачивания обновляется отдельно от приложения, с проверкой контрольной суммы.</li></ul></div>
+<div class="req"><h3>Фрагмент</h3><ul>
+<li>Приложение предлагает три точки старта, первая выбрана сразу. Каждую можно прослушать.</li>
+<li>Ручной сдвиг по волне и кнопками на 1 секунду.</li>
+<li>Музыка идёт от точки старта до конца трека, потом снова от неё, пока будильник не выключен.</li>
+<li>Громкость разных треков выравнивается.</li></ul></div>
+<div class="req"><h3>Выключение</h3><ul>
+<li>Три задания: примеры (три уровня), встряхивание (число раз), сканирование заранее выбранного QR или штрихкода.</li>
+<li>Цепочка до трёх заданий в любом порядке. Можно совсем без заданий.</li>
+<li>Во время задания звук падает до 30%. Без действий 20 секунд возвращается полная громкость.</li>
+<li>Для QR включается фонарик. Если камера недоступна, задание заменяется примерами.</li>
+<li>Аварийный выход: удерживать кнопку 60 секунд. Входящий вызов приглушает будильник.</li>
+<li>Каждое задание можно попробовать до сохранения.</li></ul></div>
+<div class="req"><h3>Надёжность</h3><ul>
+<li>Звонит в спящем режиме, без интернета, после перезагрузки и до первого ввода пароля.</li>
+<li>Перезагрузка во время звонка не спасает: после включения телефона он продолжается.</li>
+<li>Кнопки громкости и «Домой» не останавливают звонок.</li>
+<li>Экран готовности проверяет разрешения, батарею, громкость и наличие трека. О проблеме предупреждает вечером.</li>
+<li>Журнал хранит запланированное и фактическое время каждого звонка.</li></ul></div>
+<div class="req"><h3>После MVP</h3><p>Повторная проверка через 5 минут, фото места, шаги, NFC, набор текста, поиск YouTube внутри приложения, условия вроде «в понедельник сложнее», виджет, часы, трекер сна. Первой я бы добавил повторную проверку.</p></div>
+</div></section>
+
+<section class="band sky" id="trim"><div class="in"><h2>Обрезку начинаем без нейросети</h2><div class="two">
+<div><h3>Версия 1: анализ сигнала</h3><p>Пропускаем тишину и вступление, ищем повторяющийся громкий участок, обычно это припев. Стартуем за несколько тактов до него, чтобы музыка успела нарасти. Модель не нужна.</p></div>
+<div><h3>Версия 2: небольшая нейросеть</h3><p>Кандидат: <a href="https://github.com/CPJKU/beat_this">Beat This</a>, малая модель на 8,1 МБ. Код и веса под MIT. Она находит доли и начала тактов, поэтому старт попадёт точно в ритм. Припев она не ищет, это остаётся за версией 1.</p></div>
+<div><h3>Когда включать NPU</h3><p>Трек размечается один раз с вечера, поэтому даже минута на обычном процессоре незаметна. NPU подключаем, только если замер на телефоне покажет больше минуты. <a href="https://developers.google.com/edge/litert/next/npu">LiteRT</a> поддерживает NPU с Android 12, в том числе на чипах Qualcomm и MediaTek.</p></div>
+<div><h3>Как понять, что стало лучше</h3><p>Берём 20 ваших песен и вслепую сравниваем версии. Цель для первой: в 15 из 20 случаев одна из трёх точек подходит без правки. Нейросеть остаётся, только если выигрывает.</p></div>
+</div>
+<p class="note" style="margin-top:22px">Не подошли: <a href="https://github.com/mir-aidj/all-in-one">All-In-One</a> сам размечает припевы, но сначала разделяет песню на инструменты, для телефона это тяжело. <a href="https://github.com/remyhuang/pop-music-highlighter">Pop Music Highlighter</a> решает ровно нашу задачу, но построен на TensorFlow 1.2, а веса запрещены для коммерческого использования.</p>
+</div></section>
+
+<section class="band" id="risks"><div class="in"><h2>Самое хрупкое место: YouTube</h2><div class="two">
+<div><h3>Скачивание будет ломаться</h3><p>YouTube регулярно меняет защиту. Для полной поддержки yt-dlp теперь нужен ещё и движок JavaScript, а у похожего приложения Seal в 2026 году были жалобы именно на его отсутствие. Поэтому скачивание проверяем на телефоне первым, до остального кода.</p></div>
+<div><h3>Правила и лицензии</h3><p><a href="https://developers.google.com/youtube/terms/developer-policies-guide">Правила для разработчиков YouTube</a> запрещают скачивание и отделение звука. Библиотеки youtubedl-android и NewPipeExtractor под GPL-3.0: если раздавать приложение, придётся открыть код.</p></div>
+<div><h3>Прошивка может глушить будильник</h3><p>Некоторые производители жёстко останавливают фоновые приложения. Насколько это касается вашего телефона, станет ясно, когда узнаем модель.</p></div>
+<div><h3>Новые ограничения Android</h3><p><a href="https://developer.android.com/about/versions/17/changes/bg-audio">Android 17</a> молча глушит фоновый звук. Для будильников есть исключение: разрешение на точные будильники и звук с типом «будильник». Оба условия обязательны для нас.</p></div>
+</div></div></section>
+
+<section class="band" style="padding-top:0"><div class="in"><h2>Технологии</h2><ul class="plain">
+<li><b>Приложение:</b> Kotlin, Jetpack Compose, Room. Минимум Android 12, пока не знаем версию на телефоне.</li>
+<li><b>Звонок:</b> <code>AlarmManager.setAlarmClock()</code>, <code>USE_EXACT_ALARM</code> (на Android 12 вместо него <code>SCHEDULE_EXACT_ALARM</code>), foreground-сервис, полноэкранное уведомление, Media3 с <code>USAGE_ALARM</code>.</li>
+<li><b>До разблокировки:</b> расписание и ближайший трек лежат в хранилище Direct Boot. После перезагрузки сервис с музыкой нельзя запустить напрямую, поэтому ставится новый точный будильник на несколько секунд вперёд.</li>
+<li><b>YouTube:</b> youtubedl-android за отдельным интерфейсом, загрузка через WorkManager. Источник можно заменить, не трогая будильник.</li>
+<li><b>QR и тряска:</b> сканер, работающий без сети, и акселерометр.</li></ul></div></section>
+
+<section class="band" id="plan" style="padding-top:0"><div class="in"><h2>Сначала проверяем то, что может не получиться</h2><ol class="steps">
+<li><b>1. Телефон и YouTube</b><span>Модель, чип, версия Android. Тестовая сборка скачивает 10 ваших ссылок. Если проходит меньше 9, меняем способ скачивания.</span></li>
+<li><b>2. Надёжный звонок</b><span>Простой будильник со встроенной мелодией: ночь в покое, перезагрузка, режим «Не беспокоить», заблокированный телефон.</span></li>
+<li><b>3. Задания</b><span>Примеры, тряска, QR, цепочка, аварийный выход.</span></li>
+<li><b>4. Музыка</b><span>Ссылка, плейлист, очередь на утро, запасные варианты.</span></li>
+<li><b>5. Фрагмент</b><span>Анализ сигнала и ручная правка, затем сравнение с нейросетью на 20 песнях.</span></li>
+<li><b>6. Приёмка</b><span>14 утренних звонков подряд без пропусков, рядом страхует обычный будильник. Задержка звука не больше 3 секунд. Один из звонков в авиарежиме, один сразу после перезагрузки.</span></li></ol></div></section>
+
+<section class="band sky"><div class="in"><h2>Что пока не проверено</h2><ul class="plain">
+<li>Телефон: из облачной сессии он не виден, поэтому модель, чип, NPU и версия Android неизвестны.</li>
+<li>Скачивание с YouTube: я прочитал код и документацию, но ничего не скачивал.</li>
+<li>Полноэкранный показ при установке по USB: для будильников он разрешён по умолчанию, но про установку мимо магазина в документации ясности нет. Проверим на шаге 2.</li>
+<li>Страницы Alarmy, Sleep as Android и Google Часов я видел только в результатах поиска. AlarmClockXtreme смотрел по исходному коду от 22 декабря 2026.</li>
+<li>Числа в требованиях (30%, 20 секунд, 500 МБ и другие) — мои стартовые предложения.</li></ul></div></section>
+</main>
+
+<script>{
+document.querySelectorAll('.stack tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=['Название','Музыка','Выключение','Не хватает'][i]));
+const $=i=>document.getElementById(i),L=204,N=51;
+const C=[[52,'Припев','За 4 такта до первого припева: музыка успевает нарасти.'],[118,'Второй','Перед вторым припевом: бодрее, но громче с первых секунд.'],[8,'Вступление','Сразу после тишины: самый мягкий старт.']];
+const env=t=>t<6?.12:t<34?.34:t<60?.5:t<88?.95:t<126?.52:t<156?1:t<176?.45:t<196?.8:.2;
+let k=0,s=C[0][0];
+const f=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+function draw(){
+ $('wave').innerHTML=Array.from({length:N},(_,i)=>{const t=i*L/N,h=env(t)*(62+38*Math.abs(Math.sin(i*2.3)));return `<i class="${t>=s-2?'a':''}" style="height:${Math.max(6,h)}%"></i>`}).join('');
+ $('from').textContent='старт '+f(s);
+ $('why').textContent=s===C[k][0]?C[k][2]:'Точка сдвинута вручную.';
+ [...$('cand').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===k));
+}
+$('cand').innerHTML=C.map(c=>`<button style="font-size:13px;padding:6px 2px">${f(c[0])}<br>${c[1]==='Вступление'?'Начало':c[1]}</button>`).join('');
+[...$('cand').children].forEach((b,i)=>b.onclick=()=>{k=i;s=C[i][0];draw()});
+$('back').onclick=()=>{s=Math.max(0,s-1);draw()};$('fwd').onclick=()=>{s=Math.min(L-10,s+1);draw()};
+draw();
+const Q=[['17 + 26',43],['8 × 7',56],['91 − 34',57]];let n=0,a='';
+function ask(msg){
+ [...$('dots').children].forEach((d,i)=>d.className=i<n?'d':'');
+ const end=n===Q.length;
+ $('stage').textContent=end?'Все примеры решены':`Пример ${n+1} из 3`;
+ $('q').textContent=end?'Доброе утро':Q[n][0];$('q').style.fontSize=end?'22px':'';
+ $('ans').textContent=end?'Дальше QR':msg||a||'?';
+ $('vol').textContent=end?'':'звук 30%';
+}
+$('pad').innerHTML=['1','2','3','4','5','6','7','8','9','Стереть','0','Готово'].map(x=>`<button${x.length>1?' style="font-size:13px"':''}>${x}</button>`).join('');
+$('pad').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=b.textContent;
+ if(n===Q.length){n=0;a='';return ask()}
+ if(x==='Стереть')a=a.slice(0,-1);
+ else if(x==='Готово'){if(!a)return;const ok=+a===Q[n][1];a='';if(ok){n++;return ask()}return ask('Ещё раз')}
+ else if(a.length<3)a+=x;
+ ask()};
+ask();
+}</script></body></html>
